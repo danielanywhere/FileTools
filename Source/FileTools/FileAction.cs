@@ -3788,7 +3788,7 @@ namespace FileTools
 							line = reader.ReadLine();
 						}
 					}
-					File.WriteAllText(item.OutputFilename, builder.ToString());
+					File.WriteAllText(item.OutputFile.FullName, builder.ToString());
 					Console.WriteLine($" File created: {item.OutputFile.Name}");
 				}
 			}
