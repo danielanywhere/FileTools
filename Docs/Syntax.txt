@@ -50,6 +50,11 @@ FileTools.exe /action:{ActionName}
                     ConvertToB64 - Convert a file from binary to base-64.
                         Available options: DataUrl,{true|false}
                         /infile, /outfile
+                    ConvertTranscriptToCaptions - Convert a general text
+                        transcript to SRT or VTT captions.
+                        /infile, /outfile
+                        Options:
+                        tempo:{WordsPerMinute}
                     CopyFirstNumeric - Copy the first numeric file in the
                         source folder to the target.
                         /input, /output

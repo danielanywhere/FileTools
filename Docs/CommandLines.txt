@@ -63,3 +63,5 @@ filetools /wait /action:RenameFiles "/properties:[{ 'Name': 'Find', 'Value': '(?
 filetools /wait /recurse /action:FindFiles /input:%SHARED%\Develop\Active "/properties:[{'Name':'Find','Value': '(?i:^[^\\.]*svg[^\\.]*)'}]"
 filetools /wait /recurse /action:FindFiles /input:%SHARED%\Develop\Active "/properties:[{'Name':'Find','Value': '(?i:\\.svg$)'},{'Name':'StartDate','Value':'2026-10-01'},{'Name':'AcceptDirectories','Value':'false'}]"
 
+filetools /wait /action:ConvertTranscriptToCaptions /option:tempo,140 /workingpath:C:\Temp /infile:Statement-Transcript.txt /outfile:Statement-Captions.vtt
+

@@ -124,6 +124,15 @@ namespace FileTools {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to (?i:(?&lt;word&gt;[0-9a-z&apos;\&quot;-]+)|(?&lt;emptyline&gt;(\r{0,1}\n){2,})|(?&lt;linefeed&gt;\r{0,1}\n)|(?&lt;space&gt;\s+)|(?&lt;punctuation&gt;[,\.\:\;_])|(?&lt;other&gt;.)).
+        /// </summary>
+        internal static string rxTextTokens {
+            get {
+                return ResourceManager.GetString("rxTextTokens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Command-line tool suite for working with files.
         ///
         ///Syntax:

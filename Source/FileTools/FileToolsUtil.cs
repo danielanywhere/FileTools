@@ -1183,6 +1183,40 @@ namespace FileTools
 		//*-----------------------------------------------------------------------*
 
 		//*-----------------------------------------------------------------------*
+		//*	Format																																*
+		//*-----------------------------------------------------------------------*
+		/// <summary>
+		/// Return a formatted string representation of the caller's time span.
+		/// </summary>
+		/// <param name="timeSpan">
+		/// Reference to the time span to be formatted.
+		/// </param>
+		/// <param name="majorSeparator">
+		/// The major separator between hours, minutes, and seconds.
+		/// </param>
+		/// <param name="minorSeparator">
+		/// The minor separator between seconds and milliseconds.
+		/// </param>
+		/// <returns>
+		/// A formatted string representation of the caller's time span.
+		/// </returns>
+		public static string Format(TimeSpan timeSpan,
+			char majorSeparator = ':', char minorSeparator = '.')
+		{
+			StringBuilder builder = new StringBuilder();
+
+			builder.Append($"{timeSpan.Hours.ToString().PadLeft(2, '0')}");
+			builder.Append(':');
+			builder.Append($"{timeSpan.Minutes.ToString().PadLeft(2, '0')}");
+			builder.Append(':');
+			builder.Append($"{timeSpan.Seconds.ToString().PadLeft(2, '0')}");
+			builder.Append('.');
+			builder.Append($"{timeSpan.Milliseconds.ToString().PadLeft(3, '0')}");
+			return builder.ToString();
+		}
+		//*-----------------------------------------------------------------------*
+
+		//*-----------------------------------------------------------------------*
 		//* GetColumn																															*
 		//*-----------------------------------------------------------------------*
 		/// <summary>

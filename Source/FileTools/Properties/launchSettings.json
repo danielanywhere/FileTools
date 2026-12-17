@@ -2,7 +2,7 @@
   "profiles": {
     "FileTools": {
       "commandName": "Project",
-      "commandLineArgs": "filetools /wait /recurse /action:FindFiles /input:C:\\Files\\Dropbox \"/properties:[{'Name':'Find','Value': '(?i:\\\\.svg$)'},{'Name':'StartDate','Value':'2026-10-01'},{'Name':'AcceptDirectories','Value':'false'}]\""
+      "commandLineArgs": "filetools /wait /action:ConvertTranscriptToCaptions /option:tempo,140 /workingpath:C:\\Temp /infile:Statement-Transcript.txt /outfile:Statement-Captions.vtt"
     }
   }
 }

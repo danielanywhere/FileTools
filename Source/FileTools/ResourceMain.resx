@@ -145,6 +145,10 @@
     <value>^(?&lt;pre&gt;.*?)(?&lt;seed&gt;\d+)(?&lt;post&gt;.*)$</value>
     <comment>Regular expression to separate the numerical seed in the string and to return all of the parts of the string.</comment>
   </data>
+  <data name="rxTextTokens" xml:space="preserve">
+    <value>(?i:(?&lt;word&gt;[0-9a-z'\"-]+)|(?&lt;emptyline&gt;(\r{0,1}\n){2,})|(?&lt;linefeed&gt;\r{0,1}\n)|(?&lt;space&gt;\s+)|(?&lt;punctuation&gt;[,\.\:\;_])|(?&lt;other&gt;.))</value>
+    <comment>Regular expression for separating words, spacing, and punctuation.</comment>
+  </data>
   <data name="Syntax" xml:space="preserve">
     <value>Command-line tool suite for working with files.
 
@@ -198,6 +202,11 @@ FileTools.exe /action:{ActionName}
                     ConvertToB64 - Convert a file from binary to base-64.
                         Available options: DataUrl,{true|false}
                         /infile, /outfile
+                    ConvertTranscriptToCaptions - Convert a general text
+                        transcript to SRT or VTT captions.
+                        /infile, /outfile
+                        Options:
+                        tempo:{WordsPerMinute}
                     CopyFirstNumeric - Copy the first numeric file in the
                         source folder to the target.
                         /input, /output

@@ -80,6 +80,10 @@ namespace FileTools
 		/// </summary>
 		ConvertToB64,
 		/// <summary>
+		/// Convert a text transcript to a caption file.
+		/// </summary>
+		ConvertTranscriptToCaptions,
+		/// <summary>
 		/// Copy the first numeric file in the source folder to the target.
 		/// </summary>
 		CopyFirstNumeric,

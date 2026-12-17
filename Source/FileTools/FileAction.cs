@@ -2481,7 +2481,7 @@ namespace FileTools
 		/// Convert the input file from binary to base-64.
 		/// </summary>
 		/// <param name="item">
-		/// Reference to the file action item begin fulfilled.
+		/// Reference to the file action item being fulfilled.
 		/// </param>
 		private static void ConvertToB64(FileActionItem item)
 		{
@@ -2525,6 +2525,151 @@ namespace FileTools
 					}
 					File.WriteAllText(item.OutputFilename, content);
 					Console.WriteLine($" File created: {item.OutputFile.Name}");
+				}
+			}
+		}
+		//*-----------------------------------------------------------------------*
+
+		//*-----------------------------------------------------------------------*
+		//*	ConvertTranscriptToCaptions																						*
+		//*-----------------------------------------------------------------------*
+		/// <summary>
+		/// Convert the contents of a general text transcription file to an SRT or
+		/// VTT caption file, depending upon the specified file extension.
+		/// </summary>
+		/// <param name="item">
+		/// Reference to the file action item being fulfilled.
+		/// </param>
+		public static void ConvertTranscriptToCaptions(FileActionItem item)
+		{
+			StringBuilder builder = new StringBuilder();
+			//int charactersCurrentLine = 0;
+			//int charactersPerLine = 32;
+			string content = "";
+			VttEntryCollection entries = new VttEntryCollection();
+			//VttEntryItem entry = null;
+			CaptionFileType fileType = CaptionFileType.Vtt;
+			int index = 0;
+			MatchCollection matches = null;
+			FileOptionItem option = null;
+			//TimeSpan pausePerComma = default(TimeSpan);
+			//TimeSpan pausePerParagraph = default(TimeSpan);
+			//TimeSpan pausePerPeriod = default(TimeSpan);
+			float tempo = 140f;
+			//TimeSpan timeCurrent = TimeSpan.Zero;
+			//TimeSpan timePerWord = default(TimeSpan);
+			TimeSpan timeStart = TimeSpan.Zero;
+			string vEmptyLine = "";
+			string vLineFeed = "";
+			string vOther = "";
+			string vPunctuation = "";
+			string vSpace = "";
+			string vWord = "";
+
+			if(item != null)
+			{
+				if(CheckElements(item,
+					ActionElementEnum.InputFilename | ActionElementEnum.OutputFilename))
+				{
+					if(item.InputFiles[0].Name.ToLower().EndsWith(".srt"))
+					{
+						fileType = CaptionFileType.Srt;
+					}
+					option = GetOptionByName(item, "tempo");
+					if(option != null && ToInt(option.Value) > 1)
+					{
+						tempo = ToFloat(option.Value);
+					}
+					entries.PausePerParagraph =
+						new TimeSpan(0, 0, 0, 0, (int)((60f / tempo) * 2500));
+					entries.PausePerPeriod =
+						new TimeSpan(0, 0, 0, 0, (int)((60f / tempo) * 1500));
+					entries.PausePerComma =
+						new TimeSpan(0, 0, 0, 0, (int)((60f / tempo) * 1200));
+					entries.TimePerWord =
+						new TimeSpan(0, 0, 0, 0, (int)((60f / tempo) * 1000));
+					try
+					{
+						content = File.ReadAllText(item.InputFiles[0].FullName);
+					}
+					catch(Exception ex)
+					{
+						Trace.WriteLine($"Error reading file: {ex.Message}");
+					}
+					if(content.Length > 0)
+					{
+						//entry = new VttEntryItem();
+						matches = Regex.Matches(content, ResourceMain.rxTextTokens);
+						foreach(Match matchItem in matches)
+						{
+							vEmptyLine = GetValue(matchItem, "emptyline");
+							vLineFeed = GetValue(matchItem, "linefeed");
+							vOther = GetValue(matchItem, "other");
+							vPunctuation = GetValue(matchItem, "punctuation");
+							vSpace = GetValue(matchItem, "space");
+							vWord = GetValue(matchItem, "word");
+							if(vWord.Length > 0)
+							{
+								entries.AddWord(vWord);
+							}
+							else if(vPunctuation.Length > 0)
+							{
+								entries.AddPunctuation(vPunctuation);
+							}
+							else if(vLineFeed.Length > 0)
+							{
+								entries.FlushLine();
+							}
+							else if(vEmptyLine.Length > 0)
+							{
+								entries.AddParagraph();
+							}
+							else if(vOther.Length > 0)
+							{
+								entries.AddOther(vOther);
+							}
+						}
+					}
+					//	Write the file.
+					Clear(builder);
+					switch(fileType)
+					{
+						case CaptionFileType.Srt:
+							index = 1;
+							foreach(VttEntryItem entryItem in entries)
+							{
+								builder.AppendLine(index.ToString());
+								builder.Append(
+									Format(entryItem.TimeBegin, minorSeparator: ','));
+								builder.Append(" --> ");
+								builder.AppendLine(
+									Format(entryItem.TimeEnd, minorSeparator: ','));
+								builder.AppendLine(entryItem.Text);
+								builder.AppendLine();
+							}
+							break;
+						case CaptionFileType.Vtt:
+							builder.AppendLine("WEBVTT\r\n");
+
+							foreach(VttEntryItem entryItem in entries)
+							{
+								builder.Append(Format(entryItem.TimeBegin));
+								builder.Append(" --> ");
+								builder.AppendLine(Format(entryItem.TimeEnd));
+								builder.AppendLine(entryItem.Text);
+								builder.AppendLine();
+							}
+							break;
+					}
+					try
+					{
+						File.WriteAllText(item.OutputFile.FullName, builder.ToString());
+						Trace.WriteLine($"File written: {item.OutputFile.Name}");
+					}
+					catch(Exception ex)
+					{
+						Trace.WriteLine($"Error: Output file not written: {ex.Message}");
+					}
 				}
 			}
 		}
@@ -7962,6 +8107,10 @@ namespace FileTools
 				case ActionTypeEnum.ConvertToB64:
 					//	Convert the file from binary to base-64.
 					ConvertToB64(this);
+					break;
+				case ActionTypeEnum.ConvertTranscriptToCaptions:
+					//	Convert text transcript to an SRT or VTT caption file.
+					ConvertTranscriptToCaptions(this);
 					break;
 				case ActionTypeEnum.CopyNumericToRange:
 					CopyNumericToRange(this);
